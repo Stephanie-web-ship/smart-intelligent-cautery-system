@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SICS</title>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    color:white;
+    background: url("/static/bg.jpg") no-repeat center center fixed;
+    background-size: cover;
+}
+
+.overlay {
+    background: rgba(0,0,0,0.75);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding:30px;
+    border-radius:15px;
+    backdrop-filter: blur(10px);
+    text-align:center;
+}
+
+select, button {
+    padding:12px;
+    margin:10px;
+    border-radius:8px;
+    width:260px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="card">
+
+<h1>SMART INTELLIGENT CAUTERY SYSTEM (SICS)</h1>
+
+<select id="tissue" onchange="loadMaterials()">
+<option>Select Tissue Type</option>
+<option>Delicate</option>
+<option>Vascular</option>
+<option>Skin</option>
+<option>Dense</option>
+<option>Fat</option>
+<option>Necrotic</option>
+</select>
+
+<br>
+
+<select id="material" onchange="loadValues()">
+<option>Select Biological Material</option>
+</select>
+
+<div>
+<p><b>Minimum Effective Temperature:</b> <span id="min"></span></p>
+<p><b>Safe Operating Zone:</b> <span id="safe"></span></p>
+<p><b>Threshold Temperature:</b> <span id="threshold"></span></p>
+</div>
+
+<button onclick="goNext()">Begin Procedure</button>
+
+</div>
+</div>
+
+<script>
+
+function loadMaterials(){
+    let tissue = document.getElementById("tissue").value;
+
+    fetch("/get_materials/" + tissue)
+    .then(res => res.json())
+    .then(data => {
+        let mat = document.getElementById("material");
+
+        mat.innerHTML = '<option>Select Biological Material</option>';
+
+        data.forEach(m => {
+            let opt = document.createElement("option");
+            opt.text = m;
+            mat.add(opt);
+        });
+    });
+}
+
+function loadValues(){
+    let t = document.getElementById("tissue").value;
+    let m = document.getElementById("material").value;
+
+    fetch(`/get_values/${t}/${m}`)
+    .then(res => res.json())
+    .then(d => {
+        document.getElementById("min").innerText = d.min + "°C";
+        document.getElementById("safe").innerText = d.safe_low + "-" + d.safe_high + "°C";
+        document.getElementById("threshold").innerText = d.threshold + "°C";
+    });
+}
+
+function goNext(){
+    let material = document.getElementById("material").value;
+    window.location.href = "/procedure?material=" + material;
+}
+
+</script>
+
+</body>
+</html>

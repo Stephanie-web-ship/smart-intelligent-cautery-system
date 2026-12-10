@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    background:#0f2027;
+    color:white;
+    font-family:Arial;
+}
+
+.container {
+    display:flex;
+    height:90vh;
+    padding:20px;
+}
+
+.left, .right {
+    width:50%;
+}
+
+canvas {
+    width:100% !important;
+    height:400px !important;
+    background:white;
+    border-radius:10px;
+}
+
+#log {
+    height:250px;
+    overflow-y:auto;
+    background:rgba(255,255,255,0.1);
+    padding:10px;
+    border-radius:10px;
+}
+
+button {
+    padding:10px;
+    margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">Procedure Simulation</h2>
+
+<div class="container">
+
+<div class="left">
+<canvas id="chart"></canvas>
+<p id="zoneLabel"></p>
+</div>
+
+<div class="right">
+
+<h3>Material: <span style="color:#00e6e6;">{{ material }}</span></h3>
+
+<div id="log"></div>
+
+<button onclick="start()">Start</button>
+<button onclick="end()">End</button>
+<button onclick="restart()">Restart</button>
+
+</div>
+
+</div>
+
+<script>
+
+let chart, interval;
+let temp = 30;
+let time = 0;
+let direction = 1;
+
+let min = 60;
+let threshold = 100;
+
+function log(msg){
+    let box=document.getElementById("log");
+    box.innerHTML += "<p>"+msg+"</p>";
+    box.scrollTop = box.scrollHeight;
+}
+
+function start(){
+
+    log("Surgery began");
+
+    const ctx=document.getElementById("chart").getContext("2d");
+
+    chart=new Chart(ctx,{
+        type:'line',
+        data:{
+            labels:[],
+            datasets:[{
+                data:[],
+                borderWidth:3,
+                pointRadius:0
+            }]
+        },
+        options:{
+            animation:false,
+            plugins:{ legend:{display:false}},
+            scales:{
+                x:{title:{display:true,text:"Time"}},
+                y:{title:{display:true,text:"Temperature (°C)"},min:0,max:130}
+            }
+        }
+    });
+
+    interval=setInterval(()=>{
+
+        time++;
+        temp += direction*(4 + Math.sin(time)*2);
+
+        let nearThreshold = threshold * 0.85;
+
+        // 🔥 FIXED LOGIC (NO cooling down here)
+
+        if(temp >= threshold){
+            direction = -1;
+            chart.data.datasets[0].borderColor='red';
+            document.getElementById("zoneLabel").innerText="Threshold Value";
+            log("Threshold reached at "+Math.round(temp)+"°C → reducing power");
+        }
+        else if(temp >= nearThreshold && direction==1){
+            chart.data.datasets[0].borderColor='red';
+            document.getElementById("zoneLabel").innerText="Approaching Threshold";
+        }
+        else if(temp <= min){
+            direction = 1;
+            chart.data.datasets[0].borderColor='yellow';
+            document.getElementById("zoneLabel").innerText="Minimum Effective Temperature";
+            log("Minimum Effective Temperature at "+Math.round(temp)+"°C");
+        }
+        else{
+            chart.data.datasets[0].borderColor='green';
+            document.getElementById("zoneLabel").innerText="Safe Operating Zone";
+        }
+
+        chart.data.labels.push(time);
+        chart.data.datasets[0].data.push(temp);
+        chart.update();
+
+    },300);
+}
+
+function end(){
+    clearInterval(interval);
+
+    // 🔥 ONLY here show cooling down
+    document.getElementById("zoneLabel").innerText="Cooling Down";
+
+    let drop=setInterval(()=>{
+        temp -= 3;
+
+        if(temp <= 0){
+            clearInterval(drop);
+            document.getElementById("zoneLabel").innerText="";
+            log("Procedure ended");
+        }
+
+        chart.data.labels.push(time++);
+        chart.data.datasets[0].data.push(temp);
+        chart.update();
+
+    },200);
+}
+
+function restart(){
+    window.location.href="/";
+}
+
+</script>
+
+</body>
+</html>
