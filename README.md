@@ -1,47 +1,38 @@
+# Smart Intelligent Cautery System (SICS)
 
-# Overview
+A Flask-based web simulation for monitoring and regulating tissue temperature during electrosurgical procedures.
 
-The Smart Intelligent Cautery System (SICS) is a web-based simulation designed to improve temperature monitoring and control during electrosurgical procedures.
-Conventional cautery systems mainly operate based on fixed power settings, which can lead to excessive heating, tissue damage, carbonization, and increased surgical smoke generation. This project introduces a temperature-based control approach that focuses on maintaining safe thermal conditions.
-The system simulates real-time temperature variation and uses predefined thermal parameters to monitor cautery behavior.
+## Overview
 
----
+Conventional electrosurgical cautery systems rely largely on fixed power settings, which can cause excessive thermal spread, tissue carbonization, and increased surgical smoke. SICS models closed-loop temperature feedback using tissue-specific thermal limits—Minimum Effective Temperature (MET), Safe Operating Zone (SOZ), and Threshold Temperature—alongside simulated cooling behavior.
 
-# Features
+## Key Features
 
-- Selection of different tissue types and biological materials
-- Displays thermal parameters:
-  - Minimum Effective Temperature (MET)
-  - Safe Operating Zone (SOZ)
-  - Threshold Temperature
-- Real-time temperature vs time graph visualization
-- Rule-based crisp logic control mechanism
-- Threshold detection and temperature regulation simulation
-- Cooling phase simulation after procedure completion
+- Tissue type and biological material selection (`Delicate`, `Vascular`, `Skin`, `Dense`, `Fat`, `Necrotic` and mapped materials)
+- Thermal safety parameter display (`min`, `safe_low–safe_high °C`, and `threshold °C`)
+- Real-time temperature vs. time chart visualization using Chart.js
+- Rule-based crisp logic control behavior and post-procedure cooling simulation
+- Dedicated procedure view (`/procedure`) and JSON endpoints (`/get_materials/<tissue>`, `/get_values/<tissue>/<material>`, `/get_data/<material>`)
 
----
+## Working Principle
 
-# Working Principle
+In a closed-loop hardware setup, a temperature sensor near the cautery tip feeds live readings back to adjust power output and stay within safe limits. In this simulation, crisp threshold rules govern control response:
 
-The system works using a closed-loop temperature monitoring concept.
-In a real-time implementation, a thermocouple placed near the cautery electrode tip can collect temperature readings. These readings can be used as feedback to adjust the output power and maintain temperature within safe operating limits.
-The current simulation uses crisp logic, where predefined threshold values determine system response.
+- Temperature approaching threshold -> Reduce power
+- Temperature within Safe Operating Zone (SOZ) -> Maintain operation
+- Temperature below minimum effective level -> Increase power
 
-Example:
+## Project Structure
 
-- If temperature approaches threshold → Reduce power
-- If temperature remains in SOZ → Continue operation
-- If temperature goes below the MRT → Increase power
-
----
-
-# Technologies Used
-
-- Python
-- Flask Framework
-- HTML
-- CSS
-- JavaScript
-- Chart.js
-
----
+sics_dashboardd/
+├── app.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+├── docs/
+│   └── sics-overview.pdf
+├── static/
+│   └── bg.jpg
+└── templates/
+    ├── index.html
+    └── procedure.html
